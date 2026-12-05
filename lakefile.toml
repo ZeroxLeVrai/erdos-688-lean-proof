@@ -1,0 +1,8 @@
+name = "proof"
+version = "0.1.0"
+defaultTargets = ["Proof"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "master"

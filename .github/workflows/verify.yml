@@ -1,16 +1,29 @@
 name: Verify Lean 4 proof
 on:
   workflow_dispatch:
+
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Install Lean
-        uses: leanprover/lean-action@v1
+
+      - name: Sync Lean toolchain with Mathlib master
+        run: |
+          curl -sSL https://raw.githubusercontent.com/leanprover-community/mathlib4/master/lean-toolchain -o lean-toolchain
+          cat lean-toolchain
+
+      - uses: leanprover/lean-action@v1
         with:
-          lean-version: 'leanprover/lean4:v4.28.0'
           use-mathlib-cache: true
-      - name: Verify proof
+          build: true
+
+      - name: Verify proof (native_decide)
         run: lake env lean Proof.lean
+
+      - name: Fallback with decide (if native_decide fails)
+        if: failure()
+        run: |
+          sed -i 's/native_decide/decide/' Proof.lean
+          lake env lean Proof.lean

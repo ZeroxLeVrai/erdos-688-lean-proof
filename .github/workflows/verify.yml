@@ -5,9 +5,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: curl -sSL https://raw.githubusercontent.com/leanprover-community/mathlib4/master/lean-toolchain -o lean-toolchain
-      - uses: leanprover/lean-action@v1
-        with: { use-mathlib-cache: false, build: false }
-      - run: lake update mathlib && lake exe cache get && lake env lean Proof.lean
-      - if: failure()
-        run: sed -i 's/native_decide/decide/' Proof.lean && lake env lean Proof.lean
+      - name: Install Elan & Lean
+        run: |
+          curl -sSL https://raw.githubusercontent.com/leanprover-community/mathlib4/master/lean-toolchain -o lean-toolchain
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Verify Lean 4 proof
+        run: |
+          lake update mathlib
+          lake exe cache get
+          lake env lean Proof.lean

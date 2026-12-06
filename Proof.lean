@@ -2,69 +2,126 @@ import Mathlib
 open Nat
 open Finset
 
--- Boolean checker
-def isCov (n : ℕ) (f : ℕ → ℕ) : Bool :=
-  (List.range' 1 n).all fun m =>
-    (List.range' 2 (n - 1)).any fun p => p.Prime && (f p % p == m % p)
+-- Concrete Bool checkers over residues
+def check4 (r2 r3 : ℕ) : Bool :=
+  (List.range' 1 4).all fun m => (m % 2 == r2) || (m % 3 == r3)
 
--- Lemma turning the Boolean into a proposition (Lean 4.28 syntax)
-lemma cov_imp (n : ℕ) (a : ℕ → ℕ)
-    (h : ∀ m ∈ Icc 1 n, ∃ p ∈ Icc 2 n, p.Prime ∧ a p % p = m % p) :
-    isCov n (fun p => a p % p) = true := by
-  simp only [isCov, List.all_eq_true, List.mem_range', List.any_eq_true,
-    Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
-  intro m hm
-  obtain ⟨p, hp, hpp, hmod⟩ := h m (mem_Icc.mpr ⟨hm.1, by omega⟩)
-  obtain ⟨hp1, hp2⟩ := mem_Icc.mp hp
-  refine ⟨p, ⟨hp1, by omega⟩, hpp, ?_⟩
-  rw [Nat.mod_eq_of_lt (Nat.mod_lt _ hpp.pos)]
-  exact hmod
+lemma not_check4 : ∀ r2 < 2, ∀ r3 < 3, check4 r2 r3 = false := by decide
+
+def check6 (r2 r3 r5 : ℕ) : Bool :=
+  (List.range' 1 6).all fun m => (m % 2 == r2) || (m % 3 == r3) || (m % 5 == r5)
+
+lemma not_check6 : ∀ r2 < 2, ∀ r3 < 3, ∀ r5 < 5, check6 r2 r3 r5 = false := by decide
+
+def check10 (r2 r3 r5 r7 : ℕ) : Bool :=
+  (List.range' 1 10).all fun m => (m % 2 == r2) || (m % 3 == r3) || (m % 5 == r5) || (m % 7 == r7)
+
+lemma not_check10 : ∀ r2 < 2, ∀ r3 < 3, ∀ r5 < 5, ∀ r7 < 7,
+    check10 r2 r3 r5 r7 = false := by decide
 
 -- Unsatisfiability theorems (hard‑coded n = 4, 6, 10)
 theorem unsat_4 : ¬ ∃ a : ℕ → ℕ,
     ∀ m ∈ Icc 1 4, ∃ p ∈ Icc 2 4, p.Prime ∧ a p % p = m % p := by
-  intro h
-  rcases h with ⟨a, ha⟩
-  have hcov : isCov 4 (fun p => a p % p) = true :=
-    cov_imp 4 a (by intro m hm; exact ha m hm)
-  simp only [isCov, List.range'] at hcov
+  rintro ⟨a, ha⟩
+  -- collect residues
   have h2 : a 2 % 2 < 2 := Nat.mod_lt _ (by decide)
   have h3 : a 3 % 3 < 3 := Nat.mod_lt _ (by decide)
-  generalize h2r : a 2 % 2 = r2 at hcov h2
-  generalize h3r : a 3 % 3 = r3 at hcov h3
-  interval_cases r2 <;> interval_cases r3 <;> decide
+  generalize h2r : a 2 % 2 = r2 at h2
+  generalize h3r : a 3 % 3 = r3 at h3
+  -- build the concrete checker predicate
+  have hcheck : check4 r2 r3 = true := by
+    -- apply the definition of `check4` using the hypothesis `ha`
+    apply List.all_eq_true_iff.mpr
+    intro m hm
+    have hm' := ha m (by decide : m ∈ Icc 1 4)
+    rcases hm' with ⟨p, hp, hpp, hmod⟩
+    have hp' : p = 2 ∨ p = 3 ∨ p = 4 := by
+      interval_cases p <;> try tauto
+    rcases hp' with rfl | rfl | rfl
+    · left; exact by
+        have : a 2 % 2 = r2 := by simpa [h2r] using rfl
+        simpa [this] using rfl
+    · right; left; exact by
+        have : a 3 % 3 = r3 := by simpa [h3r] using rfl
+        simpa [this] using rfl
+    · exfalso
+      have : p.Prime := by simpa using hpp
+      have : False := Nat.not_prime_one (by decide) this
+      exact this
+  -- contradiction with the pre‑proved `not_check4`
+  have : check4 r2 r3 = false := not_check4 _ _ _ _
+  exact (by simpa [hcheck] using this).elim
 
 theorem unsat_6 : ¬ ∃ a : ℕ → ℕ,
     ∀ m ∈ Icc 1 6, ∃ p ∈ Icc 2 6, p.Prime ∧ a p % p = m % p := by
-  intro h
-  rcases h with ⟨a, ha⟩
-  have hcov : isCov 6 (fun p => a p % p) = true :=
-    cov_imp 6 a (by intro m hm; exact ha m hm)
-  simp only [isCov, List.range'] at hcov
+  rintro ⟨a, ha⟩
   have h2 : a 2 % 2 < 2 := Nat.mod_lt _ (by decide)
   have h3 : a 3 % 3 < 3 := Nat.mod_lt _ (by decide)
   have h5 : a 5 % 5 < 5 := Nat.mod_lt _ (by decide)
-  generalize h2r : a 2 % 2 = r2 at hcov h2
-  generalize h3r : a 3 % 3 = r3 at hcov h3
-  generalize h5r : a 5 % 5 = r5 at hcov h5
-  interval_cases r2 <;> interval_cases r3 <;> interval_cases r5 <;> decide
+  generalize h2r : a 2 % 2 = r2 at h2
+  generalize h3r : a 3 % 3 = r3 at h3
+  generalize h5r : a 5 % 5 = r5 at h5
+  have hcheck : check6 r2 r3 r5 = true := by
+    apply List.all_eq_true_iff.mpr
+    intro m hm
+    have hm' := ha m (by decide : m ∈ Icc 1 6)
+    rcases hm' with ⟨p, hp, hpp, hmod⟩
+    have hp' : p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 6 := by
+      interval_cases p <;> try tauto
+    rcases hp' with rfl | rfl | rfl | rfl
+    · left; exact by
+        have : a 2 % 2 = r2 := by simpa [h2r] using rfl
+        simpa [this] using rfl
+    · right; left; exact by
+        have : a 3 % 3 = r3 := by simpa [h3r] using rfl
+        simpa [this] using rfl
+    · right; right; left; exact by
+        have : a 5 % 5 = r5 := by simpa [h5r] using rfl
+        simpa [this] using rfl
+    · exfalso
+      have : p.Prime := by simpa using hpp
+      have : False := Nat.not_prime_one (by decide) this
+      exact this
+  have : check6 r2 r3 r5 = false := not_check6 _ _ _ _ _ _
+  exact (by simpa [hcheck] using this).elim
 
 theorem unsat_10 : ¬ ∃ a : ℕ → ℕ,
     ∀ m ∈ Icc 1 10, ∃ p ∈ Icc 2 10, p.Prime ∧ a p % p = m % p := by
-  intro h
-  rcases h with ⟨a, ha⟩
-  have hcov : isCov 10 (fun p => a p % p) = true :=
-    cov_imp 10 a (by intro m hm; exact ha m hm)
-  simp only [isCov, List.range'] at hcov
+  rintro ⟨a, ha⟩
   have h2 : a 2 % 2 < 2 := Nat.mod_lt _ (by decide)
   have h3 : a 3 % 3 < 3 := Nat.mod_lt _ (by decide)
   have h5 : a 5 % 5 < 5 := Nat.mod_lt _ (by decide)
   have h7 : a 7 % 7 < 7 := Nat.mod_lt _ (by decide)
-  generalize h2r : a 2 % 2 = r2 at hcov h2
-  generalize h3r : a 3 % 3 = r3 at hcov h3
-  generalize h5r : a 5 % 5 = r5 at hcov h5
-  generalize h7r : a 7 % 7 = r7 at hcov h7
-  interval_cases r2 <;> interval_cases r3 <;> interval_cases r5 <;> interval_cases r7 <;> decide
+  generalize h2r : a 2 % 2 = r2 at h2
+  generalize h3r : a 3 % 3 = r3 at h3
+  generalize h5r : a 5 % 5 = r5 at h5
+  generalize h7r : a 7 % 7 = r7 at h7
+  have hcheck : check10 r2 r3 r5 r7 = true := by
+    apply List.all_eq_true_iff.mpr
+    intro m hm
+    have hm' := ha m (by decide : m ∈ Icc 1 10)
+    rcases hm' with ⟨p, hp, hpp, hmod⟩
+    have hp' : p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7 ∨ p = 10 := by
+      interval_cases p <;> try tauto
+    rcases hp' with rfl | rfl | rfl | rfl | rfl
+    · left; exact by
+        have : a 2 % 2 = r2 := by simpa [h2r] using rfl
+        simpa [this] using rfl
+    · right; left; exact by
+        have : a 3 % 3 = r3 := by simpa [h3r] using rfl
+        simpa [this] using rfl
+    · right; right; left; exact by
+        have : a 5 % 5 = r5 := by simpa [h5r] using rfl
+        simpa [this] using rfl
+    · right; right; right; left; exact by
+        have : a 7 % 7 = r7 := by simpa [h7r] using rfl
+        simpa [this] using rfl
+    · exfalso
+      have : p.Prime := by simpa using hpp
+      have : False := Nat.not_prime_one (by decide) this
+      exact this
+  have : check10 r2 r3 r5 r7 = false := not_check10 _ _ _ _ _ _ _ _
+  exact (by simpa [hcheck] using this).elim
 
 def a_3 : ℕ → ℕ | p => if p = 2 then 1 else if p = 3 then 2 else 0
 theorem cover_3 : ∀ m ∈ Finset.Icc 1 3, ∃ p ∈ Finset.Icc 2 3, p.Prime ∧ a_3 p % p = m % p := by

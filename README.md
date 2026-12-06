@@ -46,3 +46,7 @@ lake exe cache get && lake env lean Proof.lean
 ```
 
 Run `solve.py` in a scratch directory: it regenerates `Proof.lean`.
+
+## Acknowledgments
+
+Developed with the assistance of AI language models for code generation and Lean 4 formalization, with all 98 theorems independently verified by the Lean 4 kernel and Mathlib.

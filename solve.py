@@ -20,7 +20,6 @@ def solve_covering(n: int, p_min: int, time_limit: float = 3.0) -> dict[int, int
     x = {(p, a): model.NewBoolVar("") for p in primes for a in range(p)}
     for p in primes:
         model.Add(sum(x[(p, a)] for a in range(p)) == 1)
-    if p_min >= 3:
         model.Add(x[(primes[0], 0)] == 1)  # Symmetry breaking
     for k in range(1, n + 1):
         model.Add(sum(x[(p, k % p)] for p in primes) >= 1)

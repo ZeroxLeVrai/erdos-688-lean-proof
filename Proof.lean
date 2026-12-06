@@ -1,6 +1,42 @@
 import Mathlib
 open Nat
 
+theorem unsat_4 : ¬ ∃ a : ℕ → ℕ, ∀ m ∈ Finset.Icc 1 4, ∃ p ∈ Finset.Icc 2 4, p.Prime ∧ a p % p = m % p := by
+  rintro ⟨a, ha⟩
+  have h2 : a 2 % 2 < 2 := Nat.mod_lt _ (by decide)
+  have h3 : a 3 % 3 < 3 := Nat.mod_lt _ (by decide)
+  have h1 := ha 1 (by decide)
+  have h2' := ha 2 (by decide)
+  have h3' := ha 3 (by decide)
+  have h4 := ha 4 (by decide)
+  simp [Finset.mem_Icc] at h1 h2' h3' h4
+  omega
+
+theorem unsat_6 : ¬ ∃ a : ℕ → ℕ, ∀ m ∈ Finset.Icc 1 6, ∃ p ∈ Finset.Icc 2 6, p.Prime ∧ a p % p = m % p := by
+  rintro ⟨a, ha⟩
+  have h2 : a 2 % 2 < 2 := Nat.mod_lt _ (by decide)
+  have h3 : a 3 % 3 < 3 := Nat.mod_lt _ (by decide)
+  have h5 : a 5 % 5 < 5 := Nat.mod_lt _ (by decide)
+  have m1 := ha 1 (by decide); have m2 := ha 2 (by decide); have m3 := ha 3 (by decide)
+  have m4 := ha 4 (by decide); have m5 := ha 5 (by decide); have m6 := ha 6 (by decide)
+  simp [Finset.mem_Icc] at m1 m2 m3 m4 m5 m6
+  omega
+
+theorem unsat_10 : ¬ ∃ a : ℕ → ℕ, ∀ m ∈ Finset.Icc 1 10, ∃ p ∈ Finset.Icc 2 10, p.Prime ∧ a p % p = m % p := by
+  rintro ⟨a, ha⟩
+  have h2 : a 2 % 2 < 2 := Nat.mod_lt _ (by decide)
+  have h3 : a 3 % 3 < 3 := Nat.mod_lt _ (by decide)
+  have h5 : a 5 % 5 < 5 := Nat.mod_lt _ (by decide)
+  have h7 : a 7 % 7 < 7 := Nat.mod_lt _ (by decide)
+  have m1 := ha 1 (by decide); have m2 := ha 2 (by decide); have m3 := ha 3 (by decide)
+  have m4 := ha 4 (by decide); have m5 := ha 5 (by decide); have m6 := ha 6 (by decide)
+  have m7 := ha 7 (by decide); have m8 := ha 8 (by decide); have m9 := ha 9 (by decide)
+  have m10 := ha 10 (by decide)
+  simp [Finset.mem_Icc] at m1 m2 m3 m4 m5 m6 m7 m8 m9 m10
+  omega
+
+
+def canCover (n : ℕ) (a : ℕ → ℕ) : Bool := ...
 def a_3 : ℕ → ℕ | p => if p = 2 then 1 else if p = 3 then 2 else 0
 theorem cover_3 : ∀ m ∈ Finset.Icc 1 3, ∃ p ∈ Finset.Icc 2 3, p.Prime ∧ a_3 p % p = m % p := by
   native_decide
@@ -149,12 +185,12 @@ def a_42 : ℕ → ℕ | p => if p = 2 then 1 else if p = 3 then 0 else if p = 5
 theorem cover_42 : ∀ m ∈ Finset.Icc 1 42, ∃ p ∈ Finset.Icc 2 42, p.Prime ∧ a_42 p % p = m % p := by
   native_decide
 
-def a_43 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 0 else if p = 7 then 1 else if p = 11 then 4 else if p = 13 then 2 else if p = 17 then 14 else if p = 19 then 13 else if p = 23 then 11 else if p = 29 then 23 else if p = 31 then 7 else if p = 37 then 17 else if p = 41 then 16 else if p = 43 then 19 else 0
+def a_43 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 0 else if p = 7 then 1 else if p = 11 then 4 else if p = 13 then 2 else if p = 17 then 14 else if p = 19 then 13 else if p = 23 then 11 else if p = 29 then 23 else if p = 31 then 7 else if p = 37 then 19 else if p = 41 then 16 else if p = 43 then 17 else 0
 theorem cover_43 : ∀ m ∈ Finset.Icc 1 43, ∃ p ∈ Finset.Icc 3 43, p.Prime ∧ a_43 p % p = m % p := by
   native_decide
 
-def a_44 : ℕ → ℕ | p => if p = 2 then 1 else if p = 3 then 0 else if p = 5 then 0 else if p = 7 then 0 else if p = 11 then 7 else if p = 13 then 8 else if p = 17 then 4 else if p = 19 then 2 else if p = 23 then 21 else if p = 29 then 14 else if p = 31 then 22 else if p = 37 then 32 else if p = 41 then 16 else if p = 43 then 26 else 0
-theorem cover_44 : ∀ m ∈ Finset.Icc 1 44, ∃ p ∈ Finset.Icc 2 44, p.Prime ∧ a_44 p % p = m % p := by
+def a_44 : ℕ → ℕ | p => if p = 3 then 1 else if p = 5 then 1 else if p = 7 then 2 else if p = 11 then 5 else if p = 13 then 3 else if p = 17 then 15 else if p = 19 then 14 else if p = 23 then 12 else if p = 29 then 24 else if p = 31 then 8 else if p = 37 then 17 else if p = 41 then 20 else if p = 43 then 18 else 0
+theorem cover_44 : ∀ m ∈ Finset.Icc 1 44, ∃ p ∈ Finset.Icc 3 44, p.Prime ∧ a_44 p % p = m % p := by
   native_decide
 
 def a_45 : ℕ → ℕ | p => if p = 2 then 1 else if p = 3 then 0 else if p = 5 then 2 else if p = 7 then 6 else if p = 11 then 8 else if p = 13 then 2 else if p = 17 then 4 else if p = 19 then 2 else if p = 23 then 3 else if p = 29 then 16 else if p = 31 then 13 else if p = 37 then 10 else if p = 41 then 4 else if p = 43 then 14 else 0
@@ -165,16 +201,16 @@ def a_46 : ℕ → ℕ | p => if p = 2 then 1 else if p = 3 then 0 else if p = 5
 theorem cover_46 : ∀ m ∈ Finset.Icc 1 46, ∃ p ∈ Finset.Icc 2 46, p.Prime ∧ a_46 p % p = m % p := by
   native_decide
 
-def a_47 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 0 else if p = 7 then 1 else if p = 11 then 4 else if p = 13 then 2 else if p = 17 then 14 else if p = 19 then 0 else if p = 23 then 11 else if p = 29 then 17 else if p = 31 then 16 else if p = 37 then 7 else if p = 41 then 13 else if p = 43 then 32 else if p = 47 then 23 else 0
+def a_47 : ℕ → ℕ | p => if p = 3 then 2 else if p = 5 then 2 else if p = 7 then 4 else if p = 11 then 10 else if p = 13 then 6 else if p = 17 then 16 else if p = 19 then 15 else if p = 23 then 13 else if p = 29 then 1 else if p = 31 then 9 else if p = 37 then 31 else if p = 41 then 3 else if p = 43 then 28 else if p = 47 then 24 else 0
 theorem cover_47 : ∀ m ∈ Finset.Icc 1 47, ∃ p ∈ Finset.Icc 3 47, p.Prime ∧ a_47 p % p = m % p := by
   native_decide
 
-def a_48 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 0 else if p = 7 then 1 else if p = 11 then 4 else if p = 13 then 2 else if p = 17 then 14 else if p = 19 then 0 else if p = 23 then 11 else if p = 29 then 17 else if p = 31 then 16 else if p = 37 then 7 else if p = 41 then 13 else if p = 43 then 32 else if p = 47 then 23 else 0
+def a_48 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 3 else if p = 7 then 5 else if p = 11 then 0 else if p = 13 then 7 else if p = 17 then 0 else if p = 19 then 10 else if p = 23 then 14 else if p = 29 then 2 else if p = 31 then 1 else if p = 37 then 4 else if p = 41 then 25 else if p = 43 then 35 else if p = 47 then 16 else 0
 theorem cover_48 : ∀ m ∈ Finset.Icc 1 48, ∃ p ∈ Finset.Icc 3 48, p.Prime ∧ a_48 p % p = m % p := by
   native_decide
 
-def a_49 : ℕ → ℕ | p => if p = 2 then 1 else if p = 3 then 2 else if p = 5 then 3 else if p = 7 then 5 else if p = 11 then 2 else if p = 13 then 2 else if p = 17 then 8 else if p = 19 then 4 else if p = 23 then 10 else if p = 29 then 1 else if p = 31 then 3 else if p = 37 then 36 else if p = 41 then 22 else if p = 43 then 16 else if p = 47 then 6 else 0
-theorem cover_49 : ∀ m ∈ Finset.Icc 1 49, ∃ p ∈ Finset.Icc 2 49, p.Prime ∧ a_49 p % p = m % p := by
+def a_49 : ℕ → ℕ | p => if p = 3 then 1 else if p = 5 then 1 else if p = 7 then 2 else if p = 11 then 5 else if p = 13 then 3 else if p = 17 then 15 else if p = 19 then 14 else if p = 23 then 12 else if p = 29 then 18 else if p = 31 then 17 else if p = 37 then 8 else if p = 41 then 39 else if p = 43 then 20 else if p = 47 then 24 else 0
+theorem cover_49 : ∀ m ∈ Finset.Icc 1 49, ∃ p ∈ Finset.Icc 3 49, p.Prime ∧ a_49 p % p = m % p := by
   native_decide
 
 def a_50 : ℕ → ℕ | p => if p = 2 then 1 else if p = 3 then 0 else if p = 5 then 0 else if p = 7 then 1 else if p = 11 then 1 else if p = 13 then 3 else if p = 17 then 4 else if p = 19 then 2 else if p = 23 then 14 else if p = 29 then 3 else if p = 31 then 26 else if p = 37 then 7 else if p = 41 then 33 else if p = 43 then 28 else if p = 47 then 46 else 0
@@ -221,16 +257,16 @@ def a_60 : ℕ → ℕ | p => if p = 2 then 1 else if p = 3 then 0 else if p = 5
 theorem cover_60 : ∀ m ∈ Finset.Icc 1 60, ∃ p ∈ Finset.Icc 2 60, p.Prime ∧ a_60 p % p = m % p := by
   native_decide
 
-def a_61 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 1 else if p = 7 then 6 else if p = 11 then 6 else if p = 13 then 10 else if p = 17 then 8 else if p = 19 then 0 else if p = 23 then 14 else if p = 29 then 0 else if p = 31 then 22 else if p = 37 then 7 else if p = 41 then 2 else if p = 43 then 4 else if p = 47 then 5 else if p = 53 then 40 else if p = 59 then 32 else if p = 61 then 35 else 0
+def a_61 : ℕ → ℕ | p => if p = 3 then 2 else if p = 5 then 4 else if p = 7 then 1 else if p = 11 then 7 else if p = 13 then 3 else if p = 17 then 10 else if p = 19 then 12 else if p = 23 then 2 else if p = 29 then 1 else if p = 31 then 6 else if p = 37 then 21 else if p = 41 then 11 else if p = 43 then 33 else if p = 47 then 13 else if p = 53 then 46 else if p = 59 then 45 else if p = 61 then 28 else 0
 theorem cover_61 : ∀ m ∈ Finset.Icc 1 61, ∃ p ∈ Finset.Icc 3 61, p.Prime ∧ a_61 p % p = m % p := by
   native_decide
 
-def a_62 : ℕ → ℕ | p => if p = 2 then 1 else if p = 3 then 1 else if p = 5 then 1 else if p = 7 then 2 else if p = 11 then 7 else if p = 13 then 12 else if p = 17 then 3 else if p = 19 then 10 else if p = 23 then 6 else if p = 29 then 26 else if p = 31 then 1 else if p = 37 then 14 else if p = 41 then 26 else if p = 43 then 8 else if p = 47 then 42 else if p = 53 then 50 else if p = 59 then 24 else if p = 61 then 60 else 0
-theorem cover_62 : ∀ m ∈ Finset.Icc 1 62, ∃ p ∈ Finset.Icc 2 62, p.Prime ∧ a_62 p % p = m % p := by
+def a_62 : ℕ → ℕ | p => if p = 3 then 1 else if p = 5 then 4 else if p = 7 then 6 else if p = 11 then 1 else if p = 13 then 8 else if p = 17 then 2 else if p = 19 then 11 else if p = 23 then 15 else if p = 29 then 3 else if p = 31 then 26 else if p = 37 then 5 else if p = 41 then 10 else if p = 43 then 18 else if p = 47 then 33 else if p = 53 then 50 else if p = 59 then 35 else if p = 61 then 17 else 0
+theorem cover_62 : ∀ m ∈ Finset.Icc 1 62, ∃ p ∈ Finset.Icc 3 62, p.Prime ∧ a_62 p % p = m % p := by
   native_decide
 
-def a_63 : ℕ → ℕ | p => if p = 2 then 1 else if p = 3 then 2 else if p = 5 then 0 else if p = 7 then 1 else if p = 11 then 5 else if p = 13 then 9 else if p = 17 then 1 else if p = 19 then 7 else if p = 23 then 4 else if p = 29 then 25 else if p = 31 then 27 else if p = 37 then 6 else if p = 41 then 34 else if p = 43 then 42 else if p = 47 then 46 else if p = 53 then 12 else if p = 59 then 28 else if p = 61 then 24 else 0
-theorem cover_63 : ∀ m ∈ Finset.Icc 1 63, ∃ p ∈ Finset.Icc 2 63, p.Prime ∧ a_63 p % p = m % p := by
+def a_63 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 1 else if p = 7 then 6 else if p = 11 then 6 else if p = 13 then 10 else if p = 17 then 8 else if p = 19 then 0 else if p = 23 then 14 else if p = 29 then 0 else if p = 31 then 22 else if p = 37 then 7 else if p = 41 then 2 else if p = 43 then 4 else if p = 47 then 5 else if p = 53 then 40 else if p = 59 then 35 else if p = 61 then 32 else 0
+theorem cover_63 : ∀ m ∈ Finset.Icc 1 63, ∃ p ∈ Finset.Icc 3 63, p.Prime ∧ a_63 p % p = m % p := by
   native_decide
 
 def a_64 : ℕ → ℕ | p => if p = 2 then 1 else if p = 3 then 1 else if p = 5 then 1 else if p = 7 then 2 else if p = 11 then 7 else if p = 13 then 12 else if p = 17 then 3 else if p = 19 then 10 else if p = 23 then 6 else if p = 29 then 26 else if p = 31 then 1 else if p = 37 then 14 else if p = 41 then 26 else if p = 43 then 8 else if p = 47 then 42 else if p = 53 then 50 else if p = 59 then 24 else if p = 61 then 60 else 0
@@ -245,138 +281,138 @@ def a_66 : ℕ → ℕ | p => if p = 2 then 1 else if p = 3 then 0 else if p = 5
 theorem cover_66 : ∀ m ∈ Finset.Icc 1 66, ∃ p ∈ Finset.Icc 2 66, p.Prime ∧ a_66 p % p = m % p := by
   native_decide
 
-def a_67 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 0 else if p = 7 then 2 else if p = 11 then 8 else if p = 13 then 4 else if p = 17 then 11 else if p = 19 then 7 else if p = 23 then 13 else if p = 29 then 3 else if p = 31 then 22 else if p = 37 then 1 else if p = 41 then 29 else if p = 43 then 31 else if p = 47 then 2 else if p = 53 then 14 else if p = 59 then 46 else if p = 61 then 47 else if p = 67 then 34 else 0
+def a_67 : ℕ → ℕ | p => if p = 3 then 1 else if p = 5 then 3 else if p = 7 then 0 else if p = 11 then 6 else if p = 13 then 2 else if p = 17 then 11 else if p = 19 then 9 else if p = 23 then 5 else if p = 29 then 7 else if p = 31 then 29 else if p = 37 then 20 else if p = 41 then 3 else if p = 43 then 24 else if p = 47 then 12 else if p = 53 then 27 else if p = 59 then 32 else if p = 61 then 26 else if p = 67 then 30 else 0
 theorem cover_67 : ∀ m ∈ Finset.Icc 1 67, ∃ p ∈ Finset.Icc 3 67, p.Prime ∧ a_67 p % p = m % p := by
   native_decide
 
-def a_68 : ℕ → ℕ | p => if p = 2 then 1 else if p = 3 then 2 else if p = 5 then 1 else if p = 7 then 6 else if p = 11 then 10 else if p = 13 then 2 else if p = 17 then 1 else if p = 19 then 4 else if p = 23 then 14 else if p = 29 then 0 else if p = 31 then 12 else if p = 37 then 30 else if p = 41 then 21 else if p = 43 then 42 else if p = 47 then 40 else if p = 53 then 22 else if p = 59 then 24 else if p = 61 then 52 else if p = 67 then 64 else 0
-theorem cover_68 : ∀ m ∈ Finset.Icc 1 68, ∃ p ∈ Finset.Icc 2 68, p.Prime ∧ a_68 p % p = m % p := by
+def a_68 : ℕ → ℕ | p => if p = 3 then 1 else if p = 5 then 1 else if p = 7 then 5 else if p = 11 then 2 else if p = 13 then 3 else if p = 17 then 14 else if p = 19 then 1 else if p = 23 then 4 else if p = 29 then 15 else if p = 31 then 1 else if p = 37 then 8 else if p = 41 then 18 else if p = 43 then 17 else if p = 47 then 23 else if p = 53 then 9 else if p = 59 then 53 else if p = 61 then 38 else if p = 67 then 30 else 0
+theorem cover_68 : ∀ m ∈ Finset.Icc 1 68, ∃ p ∈ Finset.Icc 3 68, p.Prime ∧ a_68 p % p = m % p := by
   native_decide
 
-def a_69 : ℕ → ℕ | p => if p = 2 then 1 else if p = 3 then 0 else if p = 5 then 1 else if p = 7 then 3 else if p = 11 then 6 else if p = 13 then 6 else if p = 17 then 4 else if p = 19 then 10 else if p = 23 then 16 else if p = 29 then 22 else if p = 31 then 2 else if p = 37 then 7 else if p = 41 then 20 else if p = 43 then 12 else if p = 47 then 21 else if p = 53 then 40 else if p = 59 then 34 else if p = 61 then 14 else if p = 67 then 8 else 0
-theorem cover_69 : ∀ m ∈ Finset.Icc 1 69, ∃ p ∈ Finset.Icc 2 69, p.Prime ∧ a_69 p % p = m % p := by
+def a_69 : ℕ → ℕ | p => if p = 3 then 1 else if p = 5 then 3 else if p = 7 then 6 else if p = 11 then 2 else if p = 13 then 8 else if p = 17 then 5 else if p = 19 then 17 else if p = 23 then 19 else if p = 29 then 15 else if p = 31 then 14 else if p = 37 then 29 else if p = 41 then 9 else if p = 43 then 11 else if p = 47 then 12 else if p = 53 then 51 else if p = 59 then 32 else if p = 61 then 26 else if p = 67 then 30 else 0
+theorem cover_69 : ∀ m ∈ Finset.Icc 1 69, ∃ p ∈ Finset.Icc 3 69, p.Prime ∧ a_69 p % p = m % p := by
   native_decide
 
-def a_70 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 2 else if p = 7 then 0 else if p = 11 then 9 else if p = 13 then 3 else if p = 17 then 8 else if p = 19 then 0 else if p = 23 then 0 else if p = 29 then 11 else if p = 31 then 10 else if p = 37 then 13 else if p = 41 then 20 else if p = 43 then 1 else if p = 47 then 43 else if p = 53 then 5 else if p = 59 then 34 else if p = 61 then 4 else if p = 67 then 26 else 0
+def a_70 : ℕ → ℕ | p => if p = 3 then 2 else if p = 5 then 1 else if p = 7 then 5 else if p = 11 then 4 else if p = 13 then 0 else if p = 17 then 9 else if p = 19 then 7 else if p = 23 then 3 else if p = 29 then 28 else if p = 31 then 27 else if p = 37 then 18 else if p = 41 then 25 else if p = 43 then 24 else if p = 47 then 22 else if p = 53 then 10 else if p = 59 then 42 else if p = 61 then 30 else if p = 67 then 34 else 0
 theorem cover_70 : ∀ m ∈ Finset.Icc 1 70, ∃ p ∈ Finset.Icc 3 70, p.Prime ∧ a_70 p % p = m % p := by
   native_decide
 
-def a_71 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 1 else if p = 7 then 1 else if p = 11 then 4 else if p = 13 then 10 else if p = 17 then 2 else if p = 19 then 9 else if p = 23 then 9 else if p = 29 then 6 else if p = 31 then 3 else if p = 37 then 7 else if p = 41 then 17 else if p = 43 then 25 else if p = 47 then 5 else if p = 53 then 14 else if p = 59 then 38 else if p = 61 then 20 else if p = 67 then 40 else if p = 71 then 13 else 0
+def a_71 : ℕ → ℕ | p => if p = 3 then 1 else if p = 5 then 0 else if p = 7 then 6 else if p = 11 then 0 else if p = 13 then 3 else if p = 17 then 4 else if p = 19 then 17 else if p = 23 then 8 else if p = 29 then 24 else if p = 31 then 1 else if p = 37 then 2 else if p = 41 then 18 else if p = 43 then 14 else if p = 47 then 9 else if p = 53 then 47 else if p = 59 then 12 else if p = 61 then 51 else if p = 67 then 26 else if p = 71 then 23 else 0
 theorem cover_71 : ∀ m ∈ Finset.Icc 1 71, ∃ p ∈ Finset.Icc 3 71, p.Prime ∧ a_71 p % p = m % p := by
   native_decide
 
-def a_72 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 1 else if p = 7 then 1 else if p = 11 then 4 else if p = 13 then 10 else if p = 17 then 2 else if p = 19 then 9 else if p = 23 then 9 else if p = 29 then 6 else if p = 31 then 3 else if p = 37 then 7 else if p = 41 then 17 else if p = 43 then 25 else if p = 47 then 5 else if p = 53 then 14 else if p = 59 then 38 else if p = 61 then 20 else if p = 67 then 40 else if p = 71 then 13 else 0
+def a_72 : ℕ → ℕ | p => if p = 3 then 1 else if p = 5 then 1 else if p = 7 then 2 else if p = 11 then 2 else if p = 13 then 8 else if p = 17 then 12 else if p = 19 then 14 else if p = 23 then 4 else if p = 29 then 3 else if p = 31 then 7 else if p = 37 then 17 else if p = 41 then 18 else if p = 43 then 5 else if p = 47 then 15 else if p = 53 then 0 else if p = 59 then 42 else if p = 61 then 45 else if p = 67 then 39 else if p = 71 then 20 else 0
 theorem cover_72 : ∀ m ∈ Finset.Icc 1 72, ∃ p ∈ Finset.Icc 3 72, p.Prime ∧ a_72 p % p = m % p := by
   native_decide
 
-def a_73 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 4 else if p = 7 then 3 else if p = 11 then 2 else if p = 13 then 4 else if p = 17 then 16 else if p = 19 then 7 else if p = 23 then 1 else if p = 29 then 11 else if p = 31 then 22 else if p = 37 then 25 else if p = 41 then 20 else if p = 43 then 28 else if p = 47 then 8 else if p = 53 then 5 else if p = 59 then 6 else if p = 61 then 32 else if p = 67 then 23 else if p = 71 then 41 else if p = 73 then 37 else 0
+def a_73 : ℕ → ℕ | p => if p = 3 then 2 else if p = 5 then 4 else if p = 7 then 0 else if p = 11 then 3 else if p = 13 then 5 else if p = 17 then 16 else if p = 19 then 8 else if p = 23 then 14 else if p = 29 then 22 else if p = 31 then 10 else if p = 37 then 15 else if p = 41 then 20 else if p = 43 then 12 else if p = 47 then 1 else if p = 53 then 13 else if p = 59 then 40 else if p = 61 then 45 else if p = 67 then 6 else if p = 71 then 43 else if p = 73 then 30 else 0
 theorem cover_73 : ∀ m ∈ Finset.Icc 1 73, ∃ p ∈ Finset.Icc 3 73, p.Prime ∧ a_73 p % p = m % p := by
   native_decide
 
-def a_74 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 4 else if p = 7 then 4 else if p = 11 then 6 else if p = 13 then 0 else if p = 17 then 3 else if p = 19 then 5 else if p = 23 then 12 else if p = 29 then 12 else if p = 31 then 7 else if p = 37 then 10 else if p = 41 then 22 else if p = 43 then 31 else if p = 47 then 8 else if p = 53 then 40 else if p = 59 then 16 else if p = 61 then 23 else if p = 67 then 1 else if p = 71 then 2 else if p = 73 then 56 else 0
+def a_74 : ℕ → ℕ | p => if p = 3 then 1 else if p = 5 then 1 else if p = 7 then 5 else if p = 11 then 6 else if p = 13 then 9 else if p = 17 then 8 else if p = 19 then 0 else if p = 23 then 7 else if p = 29 then 2 else if p = 31 then 14 else if p = 37 then 32 else if p = 41 then 24 else if p = 43 then 20 else if p = 47 then 44 else if p = 53 then 23 else if p = 59 then 3 else if p = 61 then 29 else if p = 67 then 15 else if p = 71 then 18 else if p = 73 then 27 else 0
 theorem cover_74 : ∀ m ∈ Finset.Icc 1 74, ∃ p ∈ Finset.Icc 3 74, p.Prime ∧ a_74 p % p = m % p := by
   native_decide
 
-def a_75 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 4 else if p = 7 then 4 else if p = 11 then 6 else if p = 13 then 0 else if p = 17 then 3 else if p = 19 then 5 else if p = 23 then 12 else if p = 29 then 12 else if p = 31 then 7 else if p = 37 then 10 else if p = 41 then 22 else if p = 43 then 31 else if p = 47 then 8 else if p = 53 then 40 else if p = 59 then 16 else if p = 61 then 23 else if p = 67 then 1 else if p = 71 then 2 else if p = 73 then 56 else 0
+def a_75 : ℕ → ℕ | p => if p = 3 then 2 else if p = 5 then 1 else if p = 7 then 4 else if p = 11 then 8 else if p = 13 then 9 else if p = 17 then 3 else if p = 19 then 7 else if p = 23 then 4 else if p = 29 then 11 else if p = 31 then 24 else if p = 37 then 33 else if p = 41 then 34 else if p = 43 then 15 else if p = 47 then 10 else if p = 53 then 43 else if p = 59 then 13 else if p = 61 then 42 else if p = 67 then 49 else if p = 71 then 12 else if p = 73 then 28 else 0
 theorem cover_75 : ∀ m ∈ Finset.Icc 1 75, ∃ p ∈ Finset.Icc 3 75, p.Prime ∧ a_75 p % p = m % p := by
   native_decide
 
-def a_76 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 0 else if p = 7 then 3 else if p = 11 then 1 else if p = 13 then 6 else if p = 17 then 11 else if p = 19 then 3 else if p = 23 then 7 else if p = 29 then 14 else if p = 31 then 6 else if p = 37 then 16 else if p = 41 then 8 else if p = 43 then 4 else if p = 47 then 44 else if p = 53 then 11 else if p = 59 then 2 else if p = 61 then 13 else if p = 67 then 29 else if p = 71 then 46 else if p = 73 then 26 else 0
+def a_76 : ℕ → ℕ | p => if p = 3 then 2 else if p = 5 then 1 else if p = 7 then 5 else if p = 11 then 4 else if p = 13 then 8 else if p = 17 then 9 else if p = 19 then 7 else if p = 23 then 3 else if p = 29 then 13 else if p = 31 then 27 else if p = 37 then 18 else if p = 41 then 28 else if p = 43 then 24 else if p = 47 then 25 else if p = 53 then 10 else if p = 59 then 57 else if p = 61 then 52 else if p = 67 then 39 else if p = 71 then 30 else if p = 73 then 22 else 0
 theorem cover_76 : ∀ m ∈ Finset.Icc 1 76, ∃ p ∈ Finset.Icc 3 76, p.Prime ∧ a_76 p % p = m % p := by
   native_decide
 
-def a_77 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 2 else if p = 7 then 0 else if p = 11 then 9 else if p = 13 then 3 else if p = 17 then 8 else if p = 19 then 0 else if p = 23 then 0 else if p = 29 then 11 else if p = 31 then 10 else if p = 37 then 13 else if p = 41 then 34 else if p = 43 then 1 else if p = 47 then 26 else if p = 53 then 5 else if p = 59 then 2 else if p = 61 then 4 else if p = 67 then 43 else if p = 71 then 3 else if p = 73 then 71 else 0
+def a_77 : ℕ → ℕ | p => if p = 3 then 2 else if p = 5 then 1 else if p = 7 then 0 else if p = 11 then 1 else if p = 13 then 4 else if p = 17 then 5 else if p = 19 then 18 else if p = 23 then 4 else if p = 29 then 25 else if p = 31 then 2 else if p = 37 then 3 else if p = 41 then 19 else if p = 43 then 9 else if p = 47 then 10 else if p = 53 then 15 else if p = 59 then 13 else if p = 61 then 55 else if p = 67 then 58 else if p = 71 then 48 else if p = 73 then 24 else 0
 theorem cover_77 : ∀ m ∈ Finset.Icc 1 77, ∃ p ∈ Finset.Icc 3 77, p.Prime ∧ a_77 p % p = m % p := by
   native_decide
 
-def a_78 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 2 else if p = 7 then 0 else if p = 11 then 9 else if p = 13 then 3 else if p = 17 then 8 else if p = 19 then 0 else if p = 23 then 0 else if p = 29 then 11 else if p = 31 then 10 else if p = 37 then 13 else if p = 41 then 34 else if p = 43 then 1 else if p = 47 then 26 else if p = 53 then 5 else if p = 59 then 2 else if p = 61 then 4 else if p = 67 then 43 else if p = 71 then 3 else if p = 73 then 71 else 0
+def a_78 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 2 else if p = 7 then 5 else if p = 11 then 5 else if p = 13 then 4 else if p = 17 then 8 else if p = 19 then 12 else if p = 23 then 0 else if p = 29 then 0 else if p = 31 then 13 else if p = 37 then 28 else if p = 41 then 14 else if p = 43 then 10 else if p = 47 then 17 else if p = 53 then 20 else if p = 59 then 11 else if p = 61 then 41 else if p = 67 then 35 else if p = 71 then 34 else if p = 73 then 1 else 0
 theorem cover_78 : ∀ m ∈ Finset.Icc 1 78, ∃ p ∈ Finset.Icc 3 78, p.Prime ∧ a_78 p % p = m % p := by
   native_decide
 
-def a_79 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 2 else if p = 7 then 1 else if p = 11 then 4 else if p = 13 then 1 else if p = 17 then 10 else if p = 19 then 16 else if p = 23 then 5 else if p = 29 then 20 else if p = 31 then 3 else if p = 37 then 19 else if p = 41 then 38 else if p = 43 then 25 else if p = 47 then 11 else if p = 53 then 23 else if p = 59 then 31 else if p = 61 then 41 else if p = 67 then 55 else if p = 71 then 46 else if p = 73 then 13 else if p = 79 then 35 else 0
+def a_79 : ℕ → ℕ | p => if p = 3 then 2 else if p = 5 then 0 else if p = 7 then 1 else if p = 11 then 6 else if p = 13 then 11 else if p = 17 then 1 else if p = 19 then 16 else if p = 23 then 3 else if p = 29 then 9 else if p = 31 then 27 else if p = 37 then 5 else if p = 41 then 7 else if p = 43 then 33 else if p = 47 then 4 else if p = 53 then 13 else if p = 59 then 12 else if p = 61 then 31 else if p = 67 then 19 else if p = 71 then 34 else if p = 73 then 46 else if p = 79 then 21 else 0
 theorem cover_79 : ∀ m ∈ Finset.Icc 1 79, ∃ p ∈ Finset.Icc 3 79, p.Prime ∧ a_79 p % p = m % p := by
   native_decide
 
-def a_80 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 4 else if p = 7 then 4 else if p = 11 then 6 else if p = 13 then 0 else if p = 17 then 5 else if p = 19 then 1 else if p = 23 then 16 else if p = 29 then 14 else if p = 31 then 7 else if p = 37 then 31 else if p = 41 then 35 else if p = 43 then 37 else if p = 47 then 41 else if p = 53 then 2 else if p = 59 then 11 else if p = 61 then 10 else if p = 67 then 8 else if p = 71 then 47 else if p = 73 then 40 else if p = 79 then 23 else 0
+def a_80 : ℕ → ℕ | p => if p = 3 then 2 else if p = 5 then 1 else if p = 7 then 0 else if p = 11 then 1 else if p = 13 then 4 else if p = 17 then 5 else if p = 19 then 18 else if p = 23 then 10 else if p = 29 then 25 else if p = 31 then 24 else if p = 37 then 27 else if p = 41 then 3 else if p = 43 then 9 else if p = 47 then 13 else if p = 53 then 19 else if p = 59 then 48 else if p = 61 then 15 else if p = 67 then 57 else if p = 71 then 18 else if p = 73 then 58 else if p = 79 then 40 else 0
 theorem cover_80 : ∀ m ∈ Finset.Icc 1 80, ∃ p ∈ Finset.Icc 3 80, p.Prime ∧ a_80 p % p = m % p := by
   native_decide
 
-def a_81 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 4 else if p = 7 then 4 else if p = 11 then 6 else if p = 13 then 0 else if p = 17 then 5 else if p = 19 then 1 else if p = 23 then 16 else if p = 29 then 14 else if p = 31 then 7 else if p = 37 then 31 else if p = 41 then 35 else if p = 43 then 37 else if p = 47 then 41 else if p = 53 then 2 else if p = 59 then 11 else if p = 61 then 10 else if p = 67 then 8 else if p = 71 then 47 else if p = 73 then 40 else if p = 79 then 23 else 0
+def a_81 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 4 else if p = 7 then 4 else if p = 11 then 5 else if p = 13 then 11 else if p = 17 then 1 else if p = 19 then 4 else if p = 23 then 20 else if p = 29 then 12 else if p = 31 then 0 else if p = 37 then 28 else if p = 41 then 17 else if p = 43 then 13 else if p = 47 then 8 else if p = 53 then 22 else if p = 59 then 40 else if p = 61 then 7 else if p = 67 then 10 else if p = 71 then 2 else if p = 73 then 47 else if p = 79 then 26 else 0
 theorem cover_81 : ∀ m ∈ Finset.Icc 1 81, ∃ p ∈ Finset.Icc 3 81, p.Prime ∧ a_81 p % p = m % p := by
   native_decide
 
-def a_82 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 1 else if p = 7 then 2 else if p = 11 then 7 else if p = 13 then 12 else if p = 17 then 2 else if p = 19 then 17 else if p = 23 then 20 else if p = 29 then 10 else if p = 31 then 28 else if p = 37 then 13 else if p = 41 then 8 else if p = 43 then 4 else if p = 47 then 35 else if p = 53 then 14 else if p = 59 then 34 else if p = 61 then 19 else if p = 67 then 32 else if p = 71 then 22 else if p = 73 then 52 else if p = 79 then 5 else 0
+def a_82 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 0 else if p = 7 then 2 else if p = 11 then 8 else if p = 13 then 4 else if p = 17 then 13 else if p = 19 then 2 else if p = 23 then 7 else if p = 29 then 3 else if p = 31 then 15 else if p = 37 then 31 else if p = 41 then 26 else if p = 43 then 28 else if p = 47 then 34 else if p = 53 then 38 else if p = 59 then 14 else if p = 61 then 1 else if p = 67 then 11 else if p = 71 then 22 else if p = 73 then 49 else if p = 79 then 29 else 0
 theorem cover_82 : ∀ m ∈ Finset.Icc 1 82, ∃ p ∈ Finset.Icc 3 82, p.Prime ∧ a_82 p % p = m % p := by
   native_decide
 
-def a_83 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 2 else if p = 7 then 1 else if p = 11 then 5 else if p = 13 then 1 else if p = 17 then 8 else if p = 19 then 4 else if p = 23 then 5 else if p = 29 then 26 else if p = 31 then 3 else if p = 37 then 33 else if p = 41 then 35 else if p = 43 then 13 else if p = 47 then 11 else if p = 53 then 20 else if p = 59 then 44 else if p = 61 then 19 else if p = 67 then 31 else if p = 71 then 68 else if p = 73 then 10 else if p = 79 then 46 else if p = 83 then 41 else 0
+def a_83 : ℕ → ℕ | p => if p = 3 then 2 else if p = 5 then 1 else if p = 7 then 3 else if p = 11 then 1 else if p = 13 then 4 else if p = 17 then 7 else if p = 19 then 3 else if p = 23 then 17 else if p = 29 then 28 else if p = 31 then 18 else if p = 37 then 27 else if p = 41 then 13 else if p = 43 then 33 else if p = 47 then 8 else if p = 53 then 19 else if p = 59 then 37 else if p = 61 then 9 else if p = 67 then 15 else if p = 71 then 25 else if p = 73 then 42 else if p = 79 then 48 else if p = 83 then 39 else 0
 theorem cover_83 : ∀ m ∈ Finset.Icc 1 83, ∃ p ∈ Finset.Icc 3 83, p.Prime ∧ a_83 p % p = m % p := by
   native_decide
 
-def a_84 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 2 else if p = 7 then 1 else if p = 11 then 5 else if p = 13 then 1 else if p = 17 then 8 else if p = 19 then 4 else if p = 23 then 5 else if p = 29 then 26 else if p = 31 then 3 else if p = 37 then 33 else if p = 41 then 35 else if p = 43 then 13 else if p = 47 then 11 else if p = 53 then 20 else if p = 59 then 44 else if p = 61 then 19 else if p = 67 then 31 else if p = 71 then 68 else if p = 73 then 10 else if p = 79 then 46 else if p = 83 then 41 else 0
+def a_84 : ℕ → ℕ | p => if p = 3 then 2 else if p = 5 then 3 else if p = 7 then 4 else if p = 11 then 5 else if p = 13 then 6 else if p = 17 then 6 else if p = 19 then 15 else if p = 23 then 1 else if p = 29 then 8 else if p = 31 then 30 else if p = 37 then 5 else if p = 41 then 10 else if p = 43 then 21 else if p = 47 then 7 else if p = 53 then 22 else if p = 59 then 55 else if p = 61 then 31 else if p = 67 then 9 else if p = 71 then 69 else if p = 73 then 52 else if p = 79 then 12 else if p = 83 then 36 else 0
 theorem cover_84 : ∀ m ∈ Finset.Icc 1 84, ∃ p ∈ Finset.Icc 3 84, p.Prime ∧ a_84 p % p = m % p := by
   native_decide
 
-def a_85 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 2 else if p = 7 then 0 else if p = 11 then 8 else if p = 13 then 3 else if p = 17 then 10 else if p = 19 then 1 else if p = 23 then 4 else if p = 29 then 13 else if p = 31 then 3 else if p = 37 then 6 else if p = 41 then 23 else if p = 43 then 40 else if p = 47 then 6 else if p = 53 then 26 else if p = 59 then 38 else if p = 61 then 25 else if p = 67 then 31 else if p = 71 then 5 else if p = 73 then 59 else if p = 79 then 11 else if p = 83 then 46 else 0
+def a_85 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 0 else if p = 7 then 4 else if p = 11 then 5 else if p = 13 then 5 else if p = 17 then 9 else if p = 19 then 3 else if p = 23 then 1 else if p = 29 then 23 else if p = 31 then 2 else if p = 37 then 34 else if p = 41 then 17 else if p = 43 then 13 else if p = 47 then 29 else if p = 53 then 8 else if p = 59 then 14 else if p = 61 then 7 else if p = 67 then 59 else if p = 71 then 28 else if p = 73 then 62 else if p = 79 then 37 else if p = 83 then 19 else 0
 theorem cover_85 : ∀ m ∈ Finset.Icc 1 85, ∃ p ∈ Finset.Icc 3 85, p.Prime ∧ a_85 p % p = m % p := by
   native_decide
 
-def a_86 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 3 else if p = 7 then 4 else if p = 11 then 4 else if p = 13 then 3 else if p = 17 then 14 else if p = 19 then 3 else if p = 23 then 17 else if p = 29 then 6 else if p = 31 then 18 else if p = 37 then 34 else if p = 41 then 20 else if p = 43 then 7 else if p = 47 then 5 else if p = 53 then 44 else if p = 59 then 19 else if p = 61 then 1 else if p = 67 then 10 else if p = 71 then 47 else if p = 73 then 56 else if p = 79 then 76 else if p = 83 then 2 else 0
+def a_86 : ℕ → ℕ | p => if p = 3 then 2 else if p = 5 then 2 else if p = 7 then 6 else if p = 11 then 10 else if p = 13 then 6 else if p = 17 then 15 else if p = 19 then 1 else if p = 23 then 18 else if p = 29 then 2 else if p = 31 then 30 else if p = 37 then 9 else if p = 41 then 40 else if p = 43 then 36 else if p = 47 then 28 else if p = 53 then 25 else if p = 59 then 4 else if p = 61 then 24 else if p = 67 then 3 else if p = 71 then 51 else if p = 73 then 0 else if p = 79 then 16 else if p = 83 then 33 else 0
 theorem cover_86 : ∀ m ∈ Finset.Icc 1 86, ∃ p ∈ Finset.Icc 3 86, p.Prime ∧ a_86 p % p = m % p := by
   native_decide
 
-def a_87 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 3 else if p = 7 then 4 else if p = 11 then 4 else if p = 13 then 3 else if p = 17 then 14 else if p = 19 then 3 else if p = 23 then 17 else if p = 29 then 6 else if p = 31 then 18 else if p = 37 then 34 else if p = 41 then 20 else if p = 43 then 7 else if p = 47 then 5 else if p = 53 then 44 else if p = 59 then 19 else if p = 61 then 1 else if p = 67 then 10 else if p = 71 then 47 else if p = 73 then 56 else if p = 79 then 76 else if p = 83 then 2 else 0
+def a_87 : ℕ → ℕ | p => if p = 3 then 1 else if p = 5 then 0 else if p = 7 then 6 else if p = 11 then 0 else if p = 13 then 8 else if p = 17 then 0 else if p = 19 then 17 else if p = 23 then 9 else if p = 29 then 24 else if p = 31 then 11 else if p = 37 then 26 else if p = 41 then 18 else if p = 43 then 29 else if p = 47 then 7 else if p = 53 then 3 else if p = 59 then 12 else if p = 61 then 23 else if p = 67 then 57 else if p = 71 then 39 else if p = 73 then 14 else if p = 79 then 2 else if p = 83 then 38 else 0
 theorem cover_87 : ∀ m ∈ Finset.Icc 1 87, ∃ p ∈ Finset.Icc 3 87, p.Prime ∧ a_87 p % p = m % p := by
   native_decide
 
-def a_88 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 4 else if p = 7 then 5 else if p = 11 then 0 else if p = 13 then 2 else if p = 17 then 1 else if p = 19 then 8 else if p = 23 then 16 else if p = 29 then 25 else if p = 31 then 7 else if p = 37 then 13 else if p = 41 then 15 else if p = 43 then 0 else if p = 47 then 23 else if p = 53 then 20 else if p = 59 then 17 else if p = 61 then 10 else if p = 67 then 31 else if p = 71 then 37 else if p = 73 then 58 else if p = 79 then 32 else if p = 83 then 53 else 0
+def a_88 : ℕ → ℕ | p => if p = 3 then 1 else if p = 5 then 1 else if p = 7 then 3 else if p = 11 then 9 else if p = 13 then 5 else if p = 17 then 12 else if p = 19 then 8 else if p = 23 then 8 else if p = 29 then 4 else if p = 31 then 1 else if p = 37 then 23 else if p = 41 then 27 else if p = 43 then 35 else if p = 47 then 30 else if p = 53 then 39 else if p = 59 then 15 else if p = 61 then 11 else if p = 67 then 2 else if p = 71 then 50 else if p = 73 then 48 else if p = 79 then 47 else if p = 83 then 14 else 0
 theorem cover_88 : ∀ m ∈ Finset.Icc 1 88, ∃ p ∈ Finset.Icc 3 88, p.Prime ∧ a_88 p % p = m % p := by
   native_decide
 
-def a_89 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 2 else if p = 7 then 2 else if p = 11 then 9 else if p = 13 then 1 else if p = 17 then 8 else if p = 19 then 11 else if p = 23 then 5 else if p = 29 then 27 else if p = 31 then 24 else if p = 37 then 13 else if p = 41 then 29 else if p = 43 then 3 else if p = 47 then 26 else if p = 53 then 35 else if p = 59 then 2 else if p = 61 then 19 else if p = 67 then 4 else if p = 71 then 38 else if p = 73 then 10 else if p = 79 then 34 else if p = 83 then 43 else if p = 89 then 41 else 0
+def a_89 : ℕ → ℕ | p => if p = 3 then 1 else if p = 5 then 2 else if p = 7 then 3 else if p = 11 then 9 else if p = 13 then 0 else if p = 17 then 12 else if p = 19 then 12 else if p = 23 then 14 else if p = 29 then 15 else if p = 31 then 5 else if p = 37 then 11 else if p = 41 then 33 else if p = 43 then 41 else if p = 47 then 21 else if p = 53 then 18 else if p = 59 then 30 else if p = 61 then 51 else if p = 67 then 23 else if p = 71 then 6 else if p = 73 then 8 else if p = 79 then 56 else if p = 83 then 54 else if p = 89 then 35 else 0
 theorem cover_89 : ∀ m ∈ Finset.Icc 1 89, ∃ p ∈ Finset.Icc 3 89, p.Prime ∧ a_89 p % p = m % p := by
   native_decide
 
-def a_90 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 2 else if p = 7 then 2 else if p = 11 then 9 else if p = 13 then 1 else if p = 17 then 8 else if p = 19 then 11 else if p = 23 then 5 else if p = 29 then 27 else if p = 31 then 24 else if p = 37 then 13 else if p = 41 then 29 else if p = 43 then 3 else if p = 47 then 26 else if p = 53 then 35 else if p = 59 then 2 else if p = 61 then 19 else if p = 67 then 4 else if p = 71 then 38 else if p = 73 then 10 else if p = 79 then 34 else if p = 83 then 43 else if p = 89 then 41 else 0
+def a_90 : ℕ → ℕ | p => if p = 3 then 1 else if p = 5 then 1 else if p = 7 then 3 else if p = 11 then 7 else if p = 13 then 9 else if p = 17 then 10 else if p = 19 then 14 else if p = 23 then 0 else if p = 29 then 2 else if p = 31 then 8 else if p = 37 then 20 else if p = 41 then 1 else if p = 43 then 32 else if p = 47 then 30 else if p = 53 then 12 else if p = 59 then 53 else if p = 61 then 50 else if p = 67 then 5 else if p = 71 then 54 else if p = 73 then 47 else if p = 79 then 63 else if p = 83 then 68 else if p = 89 then 15 else 0
 theorem cover_90 : ∀ m ∈ Finset.Icc 1 90, ∃ p ∈ Finset.Icc 3 90, p.Prime ∧ a_90 p % p = m % p := by
   native_decide
 
-def a_91 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 1 else if p = 7 then 3 else if p = 11 then 1 else if p = 13 then 1 else if p = 17 then 2 else if p = 19 then 7 else if p = 23 then 12 else if p = 29 then 20 else if p = 31 then 6 else if p = 37 then 25 else if p = 41 then 3 else if p = 43 then 22 else if p = 47 then 8 else if p = 53 then 29 else if p = 59 then 32 else if p = 61 then 13 else if p = 67 then 50 else if p = 71 then 28 else if p = 73 then 4 else if p = 79 then 47 else if p = 83 then 5 else if p = 89 then 43 else 0
+def a_91 : ℕ → ℕ | p => if p = 3 then 1 else if p = 5 then 1 else if p = 7 then 3 else if p = 11 then 2 else if p = 13 then 9 else if p = 17 then 16 else if p = 19 then 8 else if p = 23 then 14 else if p = 29 then 15 else if p = 31 then 23 else if p = 37 then 32 else if p = 41 then 12 else if p = 43 then 29 else if p = 47 then 42 else if p = 53 then 20 else if p = 59 then 18 else if p = 61 then 14 else if p = 67 then 63 else if p = 71 then 62 else if p = 73 then 5 else if p = 79 then 39 else if p = 83 then 47 else if p = 89 then 30 else 0
 theorem cover_91 : ∀ m ∈ Finset.Icc 1 91, ∃ p ∈ Finset.Icc 3 91, p.Prime ∧ a_91 p % p = m % p := by
   native_decide
 
-def a_92 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 3 else if p = 7 then 5 else if p = 11 then 1 else if p = 13 then 11 else if p = 17 then 1 else if p = 19 then 8 else if p = 23 then 2 else if p = 29 then 4 else if p = 31 then 18 else if p = 37 then 7 else if p = 41 then 14 else if p = 43 then 16 else if p = 47 then 17 else if p = 53 then 32 else if p = 59 then 20 else if p = 61 then 31 else if p = 67 then 10 else if p = 71 then 29 else if p = 73 then 70 else if p = 79 then 74 else if p = 83 then 22 else if p = 89 then 41 else 0
+def a_92 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 1 else if p = 7 then 1 else if p = 11 then 3 else if p = 13 then 10 else if p = 17 then 6 else if p = 19 then 13 else if p = 23 then 5 else if p = 29 then 24 else if p = 31 then 6 else if p = 37 then 7 else if p = 41 then 38 else if p = 43 then 34 else if p = 47 then 20 else if p = 53 then 17 else if p = 59 then 55 else if p = 61 then 4 else if p = 67 then 52 else if p = 71 then 2 else if p = 73 then 19 else if p = 79 then 59 else if p = 83 then 0 else if p = 89 then 35 else 0
 theorem cover_92 : ∀ m ∈ Finset.Icc 1 92, ∃ p ∈ Finset.Icc 3 92, p.Prime ∧ a_92 p % p = m % p := by
   native_decide
 
-def a_93 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 3 else if p = 7 then 5 else if p = 11 then 1 else if p = 13 then 11 else if p = 17 then 1 else if p = 19 then 8 else if p = 23 then 2 else if p = 29 then 4 else if p = 31 then 18 else if p = 37 then 7 else if p = 41 then 14 else if p = 43 then 16 else if p = 47 then 17 else if p = 53 then 32 else if p = 59 then 20 else if p = 61 then 31 else if p = 67 then 10 else if p = 71 then 29 else if p = 73 then 70 else if p = 79 then 74 else if p = 83 then 22 else if p = 89 then 41 else 0
+def a_93 : ℕ → ℕ | p => if p = 3 then 1 else if p = 5 then 2 else if p = 7 then 2 else if p = 11 then 4 else if p = 13 then 8 else if p = 17 then 5 else if p = 19 then 14 else if p = 23 then 6 else if p = 29 then 16 else if p = 31 then 7 else if p = 37 then 4 else if p = 41 then 27 else if p = 43 then 20 else if p = 47 then 3 else if p = 53 then 1 else if p = 59 then 24 else if p = 61 then 5 else if p = 67 then 35 else if p = 71 then 18 else if p = 73 then 11 else if p = 79 then 1 else if p = 83 then 53 else if p = 89 then 36 else 0
 theorem cover_93 : ∀ m ∈ Finset.Icc 1 93, ∃ p ∈ Finset.Icc 3 93, p.Prime ∧ a_93 p % p = m % p := by
   native_decide
 
-def a_94 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 2 else if p = 7 then 2 else if p = 11 then 1 else if p = 13 then 3 else if p = 17 then 8 else if p = 19 then 12 else if p = 23 then 3 else if p = 29 then 12 else if p = 31 then 9 else if p = 37 then 6 else if p = 41 then 5 else if p = 43 then 10 else if p = 47 then 38 else if p = 53 then 11 else if p = 59 then 14 else if p = 61 then 13 else if p = 67 then 35 else if p = 71 then 20 else if p = 73 then 61 else if p = 79 then 4 else if p = 83 then 28 else if p = 89 then 19 else 0
+def a_94 : ℕ → ℕ | p => if p = 3 then 1 else if p = 5 then 2 else if p = 7 then 4 else if p = 11 then 4 else if p = 13 then 11 else if p = 17 then 1 else if p = 19 then 14 else if p = 23 then 6 else if p = 29 then 25 else if p = 31 then 5 else if p = 37 then 4 else if p = 41 then 3 else if p = 43 then 8 else if p = 47 then 9 else if p = 53 then 38 else if p = 59 then 21 else if p = 61 then 23 else if p = 67 then 66 else if p = 71 then 65 else if p = 73 then 20 else if p = 79 then 68 else if p = 83 then 30 else if p = 89 then 45 else 0
 theorem cover_94 : ∀ m ∈ Finset.Icc 1 94, ∃ p ∈ Finset.Icc 3 94, p.Prime ∧ a_94 p % p = m % p := by
   native_decide
 
-def a_95 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 2 else if p = 7 then 6 else if p = 11 then 6 else if p = 13 then 1 else if p = 17 then 12 else if p = 19 then 16 else if p = 23 then 3 else if p = 29 then 1 else if p = 31 then 12 else if p = 37 then 19 else if p = 41 then 23 else if p = 43 then 25 else if p = 47 then 38 else if p = 53 then 5 else if p = 59 then 11 else if p = 61 then 4 else if p = 67 then 4 else if p = 71 then 15 else if p = 73 then 44 else if p = 79 then 10 else if p = 83 then 8 else if p = 89 then 31 else 0
+def a_95 : ℕ → ℕ | p => if p = 3 then 1 else if p = 5 then 2 else if p = 7 then 4 else if p = 11 then 1 else if p = 13 then 2 else if p = 17 then 1 else if p = 19 then 14 else if p = 23 then 21 else if p = 29 then 26 else if p = 31 then 20 else if p = 37 then 9 else if p = 41 then 24 else if p = 43 then 5 else if p = 47 then 3 else if p = 53 then 6 else if p = 59 then 38 else if p = 61 then 5 else if p = 67 then 8 else if p = 71 then 63 else if p = 73 then 68 else if p = 79 then 30 else if p = 83 then 29 else if p = 89 then 36 else 0
 theorem cover_95 : ∀ m ∈ Finset.Icc 1 95, ∃ p ∈ Finset.Icc 3 95, p.Prime ∧ a_95 p % p = m % p := by
   native_decide
 
-def a_96 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 2 else if p = 7 then 6 else if p = 11 then 6 else if p = 13 then 1 else if p = 17 then 12 else if p = 19 then 16 else if p = 23 then 3 else if p = 29 then 1 else if p = 31 then 12 else if p = 37 then 19 else if p = 41 then 23 else if p = 43 then 25 else if p = 47 then 38 else if p = 53 then 5 else if p = 59 then 11 else if p = 61 then 4 else if p = 67 then 4 else if p = 71 then 15 else if p = 73 then 44 else if p = 79 then 10 else if p = 83 then 8 else if p = 89 then 31 else 0
+def a_96 : ℕ → ℕ | p => if p = 3 then 1 else if p = 5 then 1 else if p = 7 then 4 else if p = 11 then 2 else if p = 13 then 7 else if p = 17 then 10 else if p = 19 then 4 else if p = 23 then 15 else if p = 29 then 5 else if p = 31 then 16 else if p = 37 then 9 else if p = 41 then 7 else if p = 43 then 7 else if p = 47 then 30 else if p = 53 then 12 else if p = 59 then 3 else if p = 61 then 8 else if p = 67 then 8 else if p = 71 then 54 else if p = 73 then 14 else if p = 79 then 17 else if p = 83 then 45 else if p = 89 then 29 else 0
 theorem cover_96 : ∀ m ∈ Finset.Icc 1 96, ∃ p ∈ Finset.Icc 3 96, p.Prime ∧ a_96 p % p = m % p := by
   native_decide
 
-def a_97 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 4 else if p = 7 then 4 else if p = 11 then 5 else if p = 13 then 11 else if p = 17 then 1 else if p = 19 then 2 else if p = 23 then 8 else if p = 29 then 4 else if p = 31 then 25 else if p = 37 then 6 else if p = 41 then 17 else if p = 43 then 22 else if p = 47 then 23 else if p = 53 then 20 else if p = 59 then 26 else if p = 61 then 7 else if p = 67 then 28 else if p = 71 then 55 else if p = 73 then 10 else if p = 79 then 13 else if p = 83 then 47 else if p = 89 then 61 else if p = 97 then 41 else 0
+def a_97 : ℕ → ℕ | p => if p = 3 then 1 else if p = 5 then 3 else if p = 7 then 1 else if p = 11 then 10 else if p = 13 then 4 else if p = 17 then 9 else if p = 19 then 5 else if p = 23 then 20 else if p = 29 then 1 else if p = 31 then 14 else if p = 37 then 12 else if p = 41 then 6 else if p = 43 then 41 else if p = 47 then 27 else if p = 53 then 37 else if p = 59 then 13 else if p = 61 then 35 else if p = 67 then 39 else if p = 71 then 9 else if p = 73 then 2 else if p = 79 then 44 else if p = 83 then 11 else if p = 89 then 51 else if p = 97 then 42 else 0
 theorem cover_97 : ∀ m ∈ Finset.Icc 1 97, ∃ p ∈ Finset.Icc 3 97, p.Prime ∧ a_97 p % p = m % p := by
   native_decide
 
-def a_98 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 3 else if p = 7 then 3 else if p = 11 then 1 else if p = 13 then 9 else if p = 17 then 3 else if p = 19 then 6 else if p = 23 then 16 else if p = 29 then 18 else if p = 31 then 2 else if p = 37 then 3 else if p = 41 then 14 else if p = 43 then 5 else if p = 47 then 32 else if p = 53 then 41 else if p = 59 then 11 else if p = 61 then 4 else if p = 67 then 46 else if p = 71 then 26 else if p = 73 then 19 else if p = 79 then 7 else if p = 83 then 50 else if p = 89 then 49 else if p = 97 then 29 else 0
+def a_98 : ℕ → ℕ | p => if p = 3 then 2 else if p = 5 then 1 else if p = 7 then 5 else if p = 11 then 1 else if p = 13 then 9 else if p = 17 then 9 else if p = 19 then 6 else if p = 23 then 1 else if p = 29 then 10 else if p = 31 then 27 else if p = 37 then 5 else if p = 41 then 28 else if p = 43 then 30 else if p = 47 then 37 else if p = 53 then 4 else if p = 59 then 13 else if p = 61 then 3 else if p = 67 then 18 else if p = 71 then 49 else if p = 73 then 15 else if p = 79 then 55 else if p = 83 then 7 else if p = 89 then 52 else if p = 97 then 43 else 0
 theorem cover_98 : ∀ m ∈ Finset.Icc 1 98, ∃ p ∈ Finset.Icc 3 98, p.Prime ∧ a_98 p % p = m % p := by
   native_decide
 
-def a_99 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 3 else if p = 7 then 3 else if p = 11 then 1 else if p = 13 then 9 else if p = 17 then 3 else if p = 19 then 6 else if p = 23 then 16 else if p = 29 then 18 else if p = 31 then 2 else if p = 37 then 3 else if p = 41 then 14 else if p = 43 then 5 else if p = 47 then 32 else if p = 53 then 41 else if p = 59 then 11 else if p = 61 then 4 else if p = 67 then 46 else if p = 71 then 26 else if p = 73 then 19 else if p = 79 then 7 else if p = 83 then 50 else if p = 89 then 49 else if p = 97 then 29 else 0
+def a_99 : ℕ → ℕ | p => if p = 3 then 1 else if p = 5 then 1 else if p = 7 then 3 else if p = 11 then 9 else if p = 13 then 5 else if p = 17 then 14 else if p = 19 then 12 else if p = 23 then 0 else if p = 29 then 2 else if p = 31 then 0 else if p = 37 then 10 else if p = 41 then 13 else if p = 43 then 35 else if p = 47 then 30 else if p = 53 then 10 else if p = 59 then 15 else if p = 61 then 29 else if p = 67 then 32 else if p = 71 then 27 else if p = 73 then 68 else if p = 79 then 33 else if p = 83 then 8 else if p = 89 then 72 else if p = 97 then 39 else 0
 theorem cover_99 : ∀ m ∈ Finset.Icc 1 99, ∃ p ∈ Finset.Icc 3 99, p.Prime ∧ a_99 p % p = m % p := by
   native_decide
 
-def a_100 : ℕ → ℕ | p => if p = 3 then 0 else if p = 5 then 0 else if p = 7 then 3 else if p = 11 then 1 else if p = 13 then 6 else if p = 17 then 9 else if p = 19 then 3 else if p = 23 then 7 else if p = 29 then 4 else if p = 31 then 6 else if p = 37 then 14 else if p = 41 then 8 else if p = 43 then 11 else if p = 47 then 27 else if p = 53 then 29 else if p = 59 then 2 else if p = 61 then 44 else if p = 67 then 16 else if p = 71 then 46 else if p = 73 then 13 else if p = 79 then 28 else if p = 83 then 64 else if p = 89 then 47 else if p = 97 then 92 else 0
+def a_100 : ℕ → ℕ | p => if p = 3 then 2 else if p = 5 then 4 else if p = 7 then 1 else if p = 11 then 6 else if p = 13 then 3 else if p = 17 then 12 else if p = 19 then 18 else if p = 23 then 13 else if p = 29 then 9 else if p = 31 then 27 else if p = 37 then 14 else if p = 41 then 25 else if p = 43 then 33 else if p = 47 then 40 else if p = 53 then 7 else if p = 59 then 31 else if p = 61 then 30 else if p = 67 then 3 else if p = 71 then 48 else if p = 73 then 52 else if p = 79 then 21 else if p = 83 then 10 else if p = 89 then 73 else if p = 97 then 45 else 0
 theorem cover_100 : ∀ m ∈ Finset.Icc 1 100, ∃ p ∈ Finset.Icc 3 100, p.Prime ∧ a_100 p % p = m % p := by
   native_decide

@@ -1,17 +1,56 @@
 name: Verify
-on: [workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Install Elan & Lean
+      - name: Install elan
         run: |
-          curl -sSL https://raw.githubusercontent.com/leanprover-community/mathlib4/master/lean-toolchain -o lean-toolchain
-          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> $GITHUB_PATH
-      - name: Verify all Lean 4 proofs
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve dependencies (toolchain from repo lean-toolchain)
         run: |
-          lake update mathlib
+          lean --version
+          [ -f lake-manifest.json ] || lake update mathlib
           lake exe cache get
-          lake env lean Proof.lean
+          cmp lean-toolchain .lake/packages/mathlib/lean-toolchain
+      - name: Compile Proof.lean
+        run: |
+          set -o pipefail
+          lake env lean Proof.lean 2>&1 | tee build.log
+          if grep -q "declaration uses 'sorry'" build.log; then exit 1; fi
+      - name: Audit axioms
+        run: |
+          python3 - <<'PY'
+          import re, subprocess, sys
+          src = open("Proof.lean").read()
+          names = sorted(set(re.findall(r"^theorem\s+(\w+)", src, re.M)))
+          assert len(names) == 98, f"expected 98 theorems, found {len(names)}"
+          open("Audit.lean", "w").write(src + "".join(f"\n#print axioms {n}" for n in names) + "\n")
+          p = subprocess.run(["lake", "env", "lean", "Audit.lean"], capture_output=True, text=True)
+          out = p.stdout + p.stderr
+          ax = {n.split(".")[-1]: set(re.findall(r"[\w.]+", a)) for n, a in re.findall(r"'?([\w.]+)'? depends on axioms: \[(.*?)\]", out, re.S)}
+          ax.update({n.split(".")[-1]: set() for n in re.findall(r"'?([\w.]+)'? does not depend on any axioms", out)})
+          STD = {"propext", "Classical.choice", "Quot.sound"}
+          NAT = {"Lean.ofReduceBool", "Lean.trustCompiler"}
+          bad = [(n, sorted(ax.get(n, {"<no output>"}) - STD - (NAT if n.startswith("cover_") else set()))) for n in names]
+          bad = [b for b in bad if b[1]]
+          print(f"audited {len(names)} theorems; violations: {bad}")
+          sys.exit(1 if bad or p.returncode else 0)
+          PY
+          echo "Mathlib v4.28.0: 98 theorems compiled and axiom-audited" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lake-manifest
+          path: lake-manifest.json

@@ -12,7 +12,7 @@ UNSAT_CASES = {4, 6, 10}
 def sieve_primes(n: int) -> list[int]:
     return [p for p in range(2, n + 1) if all(p % d for d in range(2, int(p**0.5) + 1))]
 
-def solve_covering(n: int, p_min: int, time_limit: float = 3.0) -> dict[int, int] | None:
+def _solve_raw(n: int, p_min: int, time_limit: float = 3.0) -> dict[int, int] | None:
     primes = [p for p in sieve_primes(n) if p >= p_min]
     if not primes:
         return None
@@ -25,7 +25,7 @@ def solve_covering(n: int, p_min: int, time_limit: float = 3.0) -> dict[int, int
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = time_limit
     solver.parameters.num_search_workers = 0
-    if solver.Solve(model) in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+    if _record(solver.Solve(model)) in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         return {p: next(a for a in range(p) if solver.Value(x[(p, a)])) for p in primes}
     return None
 
@@ -119,16 +119,35 @@ def generate_lean(results: dict[int, tuple[int, dict[int, int]]]) -> str:
         )
     return "\n".join(blocks)
 
+_STATUS = {"v": None}
+def _record(code):
+    from ortools.sat.python import cp_model
+    name = cp_model.CpSolver().StatusName(code)
+    if name not in ("OPTIMAL", "FEASIBLE", "INFEASIBLE", "UNKNOWN"):
+        raise RuntimeError(f"unexpected CP-SAT status {name}")
+    _STATUS["v"] = name
+    return code
+
+def solve_covering(n, p_min, time_limit=15.0):
+    """Return (status_name, assignment); status in OPTIMAL/FEASIBLE/INFEASIBLE/UNKNOWN."""
+    _STATUS["v"] = None
+    res = _solve_raw(n, p_min, time_limit=time_limit)
+    name = _STATUS["v"] or "INFEASIBLE"
+    assert (res is not None) == (name in ("OPTIMAL", "FEASIBLE")), (n, p_min, name)
+    return name, res
+
 if __name__ == "__main__":
     results = {}
     for n in range(N_MIN, N_MAX + 1):
         if n in UNSAT_CASES:
             continue
-        cfg3 = solve_covering(n, 3, time_limit=15.0) if n >= 43 else None
+        st3, cfg3 = solve_covering(n, 3, time_limit=15.0) if n >= 43 else ('NOT_ATTEMPTED', None)
+        if n >= 43 and not cfg3:
+            print(f'n={n}: p_min=3 {st3} (INFEASIBLE = proved by CP-SAT; UNKNOWN = inconclusive, e.g. time limit); falling back to p_min=2')
         if cfg3:
             results[n] = (3, cfg3)
         else:
-            cfg2 = solve_covering(n, 2, time_limit=15.0)
+            cfg2 = _solve_raw(n, 2, time_limit=15.0)
             assert cfg2 is not None, f"Unexpected UNSAT at n={n}"
             results[n] = (2, cfg2)
         p_min = results[n][0]

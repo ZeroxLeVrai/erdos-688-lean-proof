@@ -14,43 +14,28 @@ def check6 (r2 r3 r5 : ℕ) : Bool :=
 lemma not_check6 : ∀ r2 < 2, ∀ r3 < 3, ∀ r5 < 5, check6 r2 r3 r5 = false := by decide
 
 def check10 (r2 r3 r5 r7 : ℕ) : Bool :=
-  (List.range' 1 10).all fun m => (m % 2 == r2) || (m % 3 == r3) || (m % 5 == r5) || (m % 7 == r7)
+  (List.range' 1 10).all fun m =>
+    (m % 2 == r2) || (m % 3 == r3) || (m % 5 == r5) || (m % 7 == r7)
 
 lemma not_check10 : ∀ r2 < 2, ∀ r3 < 3, ∀ r5 < 5, ∀ r7 < 7,
     check10 r2 r3 r5 r7 = false := by decide
 
--- Unsatisfiability theorems (hard‑coded n = 4, 6, 10)
+-- Unsatisfiability theorems
 theorem unsat_4 : ¬ ∃ a : ℕ → ℕ,
     ∀ m ∈ Icc 1 4, ∃ p ∈ Icc 2 4, p.Prime ∧ a p % p = m % p := by
   rintro ⟨a, ha⟩
-  -- collect residues
   have h2 : a 2 % 2 < 2 := Nat.mod_lt _ (by decide)
   have h3 : a 3 % 3 < 3 := Nat.mod_lt _ (by decide)
-  generalize h2r : a 2 % 2 = r2 at h2
-  generalize h3r : a 3 % 3 = r3 at h3
-  -- build the concrete checker predicate
-  have hcheck : check4 r2 r3 = true := by
-    -- apply the definition of `check4` using the hypothesis `ha`
-    apply List.all_eq_true_iff.mpr
+  have hcheck : check4 (a 2 % 2) (a 3 % 3) = true := by
+    simp only [check4, List.all_eq_true, Bool.or_eq_true, beq_iff_eq]
     intro m hm
-    have hm' := ha m (by decide : m ∈ Icc 1 4)
-    rcases hm' with ⟨p, hp, hpp, hmod⟩
-    have hp' : p = 2 ∨ p = 3 ∨ p = 4 := by
-      interval_cases p <;> try tauto
-    rcases hp' with rfl | rfl | rfl
-    · left; exact by
-        have : a 2 % 2 = r2 := by simpa [h2r] using rfl
-        simpa [this] using rfl
-    · right; left; exact by
-        have : a 3 % 3 = r3 := by simpa [h3r] using rfl
-        simpa [this] using rfl
-    · exfalso
-      have : p.Prime := by simpa using hpp
-      have : False := Nat.not_prime_one (by decide) this
-      exact this
-  -- contradiction with the pre‑proved `not_check4`
-  have : check4 r2 r3 = false := not_check4 _ _ _ _
-  exact (by simpa [hcheck] using this).elim
+    have hb : 1 ≤ m ∧ m ≤ 4 := by simp at hm; omega
+    obtain ⟨p, hp, hpp, hmod⟩ := ha m (Finset.mem_Icc.mpr hb)
+    obtain ⟨hp1, hp2⟩ := Finset.mem_Icc.mp hp
+    interval_cases p <;> first | omega | (norm_num at hpp)
+  have hf := not_check4 (a 2 % 2) h2 (a 3 % 3) h3
+  rw [hcheck] at hf
+  simp at hf
 
 theorem unsat_6 : ¬ ∃ a : ℕ → ℕ,
     ∀ m ∈ Icc 1 6, ∃ p ∈ Icc 2 6, p.Prime ∧ a p % p = m % p := by
@@ -58,32 +43,16 @@ theorem unsat_6 : ¬ ∃ a : ℕ → ℕ,
   have h2 : a 2 % 2 < 2 := Nat.mod_lt _ (by decide)
   have h3 : a 3 % 3 < 3 := Nat.mod_lt _ (by decide)
   have h5 : a 5 % 5 < 5 := Nat.mod_lt _ (by decide)
-  generalize h2r : a 2 % 2 = r2 at h2
-  generalize h3r : a 3 % 3 = r3 at h3
-  generalize h5r : a 5 % 5 = r5 at h5
-  have hcheck : check6 r2 r3 r5 = true := by
-    apply List.all_eq_true_iff.mpr
+  have hcheck : check6 (a 2 % 2) (a 3 % 3) (a 5 % 5) = true := by
+    simp only [check6, List.all_eq_true, Bool.or_eq_true, beq_iff_eq]
     intro m hm
-    have hm' := ha m (by decide : m ∈ Icc 1 6)
-    rcases hm' with ⟨p, hp, hpp, hmod⟩
-    have hp' : p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 6 := by
-      interval_cases p <;> try tauto
-    rcases hp' with rfl | rfl | rfl | rfl
-    · left; exact by
-        have : a 2 % 2 = r2 := by simpa [h2r] using rfl
-        simpa [this] using rfl
-    · right; left; exact by
-        have : a 3 % 3 = r3 := by simpa [h3r] using rfl
-        simpa [this] using rfl
-    · right; right; left; exact by
-        have : a 5 % 5 = r5 := by simpa [h5r] using rfl
-        simpa [this] using rfl
-    · exfalso
-      have : p.Prime := by simpa using hpp
-      have : False := Nat.not_prime_one (by decide) this
-      exact this
-  have : check6 r2 r3 r5 = false := not_check6 _ _ _ _ _ _
-  exact (by simpa [hcheck] using this).elim
+    have hb : 1 ≤ m ∧ m ≤ 6 := by simp at hm; omega
+    obtain ⟨p, hp, hpp, hmod⟩ := ha m (Finset.mem_Icc.mpr hb)
+    obtain ⟨hp1, hp2⟩ := Finset.mem_Icc.mp hp
+    interval_cases p <;> first | omega | (norm_num at hpp)
+  have hf := not_check6 (a 2 % 2) h2 (a 3 % 3) h3 (a 5 % 5) h5
+  rw [hcheck] at hf
+  simp at hf
 
 theorem unsat_10 : ¬ ∃ a : ℕ → ℕ,
     ∀ m ∈ Icc 1 10, ∃ p ∈ Icc 2 10, p.Prime ∧ a p % p = m % p := by
@@ -92,36 +61,17 @@ theorem unsat_10 : ¬ ∃ a : ℕ → ℕ,
   have h3 : a 3 % 3 < 3 := Nat.mod_lt _ (by decide)
   have h5 : a 5 % 5 < 5 := Nat.mod_lt _ (by decide)
   have h7 : a 7 % 7 < 7 := Nat.mod_lt _ (by decide)
-  generalize h2r : a 2 % 2 = r2 at h2
-  generalize h3r : a 3 % 3 = r3 at h3
-  generalize h5r : a 5 % 5 = r5 at h5
-  generalize h7r : a 7 % 7 = r7 at h7
-  have hcheck : check10 r2 r3 r5 r7 = true := by
-    apply List.all_eq_true_iff.mpr
+  have hcheck : check10 (a 2 % 2) (a 3 % 3) (a 5 % 5) (a 7 % 7) = true := by
+    simp only [check10, List.all_eq_true, Bool.or_eq_true, beq_iff_eq]
     intro m hm
-    have hm' := ha m (by decide : m ∈ Icc 1 10)
-    rcases hm' with ⟨p, hp, hpp, hmod⟩
-    have hp' : p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7 ∨ p = 10 := by
-      interval_cases p <;> try tauto
-    rcases hp' with rfl | rfl | rfl | rfl | rfl
-    · left; exact by
-        have : a 2 % 2 = r2 := by simpa [h2r] using rfl
-        simpa [this] using rfl
-    · right; left; exact by
-        have : a 3 % 3 = r3 := by simpa [h3r] using rfl
-        simpa [this] using rfl
-    · right; right; left; exact by
-        have : a 5 % 5 = r5 := by simpa [h5r] using rfl
-        simpa [this] using rfl
-    · right; right; right; left; exact by
-        have : a 7 % 7 = r7 := by simpa [h7r] using rfl
-        simpa [this] using rfl
-    · exfalso
-      have : p.Prime := by simpa using hpp
-      have : False := Nat.not_prime_one (by decide) this
-      exact this
-  have : check10 r2 r3 r5 r7 = false := not_check10 _ _ _ _ _ _ _ _
-  exact (by simpa [hcheck] using this).elim
+    have hb : 1 ≤ m ∧ m ≤ 10 := by simp at hm; omega
+    obtain ⟨p, hp, hpp, hmod⟩ := ha m (Finset.mem_Icc.mpr hb)
+    obtain ⟨hp1, hp2⟩ := Finset.mem_Icc.mp hp
+    interval_cases p <;> first | omega | (norm_num at hpp)
+  have hf := not_check10 (a 2 % 2) h2 (a 3 % 3) h3 (a 5 % 5) h5 (a 7 % 7) h7
+  rw [hcheck] at hf
+  simp at hf
+
 
 def a_3 : ℕ → ℕ | p => if p = 2 then 1 else if p = 3 then 2 else 0
 theorem cover_3 : ∀ m ∈ Finset.Icc 1 3, ∃ p ∈ Finset.Icc 2 3, p.Prime ∧ a_3 p % p = m % p := by

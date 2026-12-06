@@ -1,42 +1,71 @@
 import Mathlib
 open Nat
+open Finset
 
-theorem unsat_4 : ¬ ∃ a : ℕ → ℕ, ∀ m ∈ Finset.Icc 1 4, ∃ p ∈ Finset.Icc 2 4, p.Prime ∧ a p % p = m % p := by
-  rintro ⟨a, ha⟩
+-- Boolean checker
+def isCov (n : ℕ) (f : ℕ → ℕ) : Bool :=
+  (List.range' 1 n).all fun m =>
+    (List.range' 2 (n - 1)).any fun p => p.Prime && (f p % p == m % p)
+
+-- Lemma turning the Boolean into a proposition (Lean 4.28 syntax)
+lemma cov_imp (n : ℕ) (a : ℕ → ℕ)
+    (h : ∀ m ∈ Icc 1 n, ∃ p ∈ Icc 2 n, p.Prime ∧ a p % p = m % p) :
+    isCov n (fun p => a p % p) = true := by
+  simp only [isCov, List.all_eq_true, List.mem_range', List.any_eq_true,
+    Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
+  intro m hm
+  obtain ⟨p, hp, hpp, hmod⟩ := h m (mem_Icc.mpr ⟨hm.1, by omega⟩)
+  obtain ⟨hp1, hp2⟩ := mem_Icc.mp hp
+  refine ⟨p, ⟨hp1, by omega⟩, hpp, ?_⟩
+  rw [Nat.mod_eq_of_lt (Nat.mod_lt _ hpp.pos)]
+  exact hmod
+
+-- Unsatisfiability theorems (hard‑coded n = 4, 6, 10)
+theorem unsat_4 : ¬ ∃ a : ℕ → ℕ,
+    ∀ m ∈ Icc 1 4, ∃ p ∈ Icc 2 4, p.Prime ∧ a p % p = m % p := by
+  intro h
+  rcases h with ⟨a, ha⟩
+  have hcov : isCov 4 (fun p => a p % p) = true :=
+    cov_imp 4 a (by intro m hm; exact ha m hm)
+  simp only [isCov, List.range'] at hcov
   have h2 : a 2 % 2 < 2 := Nat.mod_lt _ (by decide)
   have h3 : a 3 % 3 < 3 := Nat.mod_lt _ (by decide)
-  have h1 := ha 1 (by decide)
-  have h2' := ha 2 (by decide)
-  have h3' := ha 3 (by decide)
-  have h4 := ha 4 (by decide)
-  simp [Finset.mem_Icc] at h1 h2' h3' h4
-  omega
+  generalize h2r : a 2 % 2 = r2 at hcov h2
+  generalize h3r : a 3 % 3 = r3 at hcov h3
+  interval_cases r2 <;> interval_cases r3 <;> decide
 
-theorem unsat_6 : ¬ ∃ a : ℕ → ℕ, ∀ m ∈ Finset.Icc 1 6, ∃ p ∈ Finset.Icc 2 6, p.Prime ∧ a p % p = m % p := by
-  rintro ⟨a, ha⟩
+theorem unsat_6 : ¬ ∃ a : ℕ → ℕ,
+    ∀ m ∈ Icc 1 6, ∃ p ∈ Icc 2 6, p.Prime ∧ a p % p = m % p := by
+  intro h
+  rcases h with ⟨a, ha⟩
+  have hcov : isCov 6 (fun p => a p % p) = true :=
+    cov_imp 6 a (by intro m hm; exact ha m hm)
+  simp only [isCov, List.range'] at hcov
   have h2 : a 2 % 2 < 2 := Nat.mod_lt _ (by decide)
   have h3 : a 3 % 3 < 3 := Nat.mod_lt _ (by decide)
   have h5 : a 5 % 5 < 5 := Nat.mod_lt _ (by decide)
-  have m1 := ha 1 (by decide); have m2 := ha 2 (by decide); have m3 := ha 3 (by decide)
-  have m4 := ha 4 (by decide); have m5 := ha 5 (by decide); have m6 := ha 6 (by decide)
-  simp [Finset.mem_Icc] at m1 m2 m3 m4 m5 m6
-  omega
+  generalize h2r : a 2 % 2 = r2 at hcov h2
+  generalize h3r : a 3 % 3 = r3 at hcov h3
+  generalize h5r : a 5 % 5 = r5 at hcov h5
+  interval_cases r2 <;> interval_cases r3 <;> interval_cases r5 <;> decide
 
-theorem unsat_10 : ¬ ∃ a : ℕ → ℕ, ∀ m ∈ Finset.Icc 1 10, ∃ p ∈ Finset.Icc 2 10, p.Prime ∧ a p % p = m % p := by
-  rintro ⟨a, ha⟩
+theorem unsat_10 : ¬ ∃ a : ℕ → ℕ,
+    ∀ m ∈ Icc 1 10, ∃ p ∈ Icc 2 10, p.Prime ∧ a p % p = m % p := by
+  intro h
+  rcases h with ⟨a, ha⟩
+  have hcov : isCov 10 (fun p => a p % p) = true :=
+    cov_imp 10 a (by intro m hm; exact ha m hm)
+  simp only [isCov, List.range'] at hcov
   have h2 : a 2 % 2 < 2 := Nat.mod_lt _ (by decide)
   have h3 : a 3 % 3 < 3 := Nat.mod_lt _ (by decide)
   have h5 : a 5 % 5 < 5 := Nat.mod_lt _ (by decide)
   have h7 : a 7 % 7 < 7 := Nat.mod_lt _ (by decide)
-  have m1 := ha 1 (by decide); have m2 := ha 2 (by decide); have m3 := ha 3 (by decide)
-  have m4 := ha 4 (by decide); have m5 := ha 5 (by decide); have m6 := ha 6 (by decide)
-  have m7 := ha 7 (by decide); have m8 := ha 8 (by decide); have m9 := ha 9 (by decide)
-  have m10 := ha 10 (by decide)
-  simp [Finset.mem_Icc] at m1 m2 m3 m4 m5 m6 m7 m8 m9 m10
-  omega
+  generalize h2r : a 2 % 2 = r2 at hcov h2
+  generalize h3r : a 3 % 3 = r3 at hcov h3
+  generalize h5r : a 5 % 5 = r5 at hcov h5
+  generalize h7r : a 7 % 7 = r7 at hcov h7
+  interval_cases r2 <;> interval_cases r3 <;> interval_cases r5 <;> interval_cases r7 <;> decide
 
-
-def canCover (n : ℕ) (a : ℕ → ℕ) : Bool := ...
 def a_3 : ℕ → ℕ | p => if p = 2 then 1 else if p = 3 then 2 else 0
 theorem cover_3 : ∀ m ∈ Finset.Icc 1 3, ∃ p ∈ Finset.Icc 2 3, p.Prime ∧ a_3 p % p = m % p := by
   native_decide
